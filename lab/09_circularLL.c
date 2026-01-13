@@ -9,106 +9,97 @@ POLYSUM(x,y,z). Support the program with appropriate functions for each of the a
 
 struct node {
     int c, x, y, z;
-    struct node *link;
+    struct node *next;
 };
-typedef struct node *NODE;
 
-NODE create() {
-    NODE temp = (NODE)malloc(sizeof(struct node));
-    temp->link = temp; // Circular initialization
-    return temp;
+struct node* create() {
+    struct node* newNode = (struct node*)malloc(sizeof(struct node));
+    newNode->next = newNode;
+    return newNode;
 }
 
-NODE attach(int c, int x, int y, int z, NODE head) {
-    NODE temp = (NODE)malloc(sizeof(struct node));
-    NODE cur = head->link;
-    temp->c = c; temp->x = x; temp->y = y; temp->z = z;
-    while (cur->link != head) cur = cur->link; // Traverse to end
-    cur->link = temp;
-    temp->link = head;
+struct node* attach(int c, int x, int y, int z, struct node* head) {
+    struct node* newNode = (struct node*)malloc(sizeof(struct node));
+    struct node* ptr = head->next;
+    newNode->c = c; newNode->x = x; newNode->y = y; newNode->z = z;
+    
+    while(ptr->next != head) {
+        ptr = ptr->next;
+    }
+    ptr->next = newNode;
+    newNode->next = head;
     return head;
 }
 
-NODE read_poly(NODE head) {
-    int n, c, x, y, z, i;
+struct node* read_poly(struct node* head) {
+    int i, n, c, x, y, z;
     printf("Enter terms: "); scanf("%d", &n);
     for(i=0; i<n; i++) {
-        printf("Coef, Pow x y z: "); scanf("%d %d %d %d", &c, &x, &y, &z);
+        printf("Coef, x, y, z: "); scanf("%d%d%d%d", &c, &x, &y, &z);
         head = attach(c, x, y, z, head);
     }
     return head;
 }
 
-void display(NODE head) {
-    NODE temp = head->link;
-    if (temp == head) { printf("Polynomial empty"); return; }
-    while (temp != head) {
-        printf("%dx^%dy^%dz^%d", temp->c, temp->x, temp->y, temp->z);
-        temp = temp->link;
-        if (temp != head) printf(" + ");
+void display(struct node* head) {
+    struct node* ptr = head->next;
+    if(ptr == head) { printf("Polynomial empty"); return; }
+    while(ptr != head) {
+        printf("%dx^%dy^%dz^%d + ", ptr->c, ptr->x, ptr->y, ptr->z);
+        ptr = ptr->next;
     }
     printf("\n");
 }
 
-int evaluate(NODE head) {
+int evaluate(struct node* head) {
     int x, y, z, sum = 0;
-    NODE temp = head->link;
-    printf("Enter x, y, z: "); scanf("%d %d %d", &x, &y, &z);
-    while (temp != head) {
-        sum += temp->c * pow(x, temp->x) * pow(y, temp->y) * pow(z, temp->z);
-        temp = temp->link;
+    struct node* ptr = head->next;
+    printf("Enter x, y, z: "); scanf("%d%d%d", &x, &y, &z);
+    while(ptr != head) {
+        sum += ptr->c * pow(x, ptr->x) * pow(y, ptr->y) * pow(z, ptr->z);
+        ptr = ptr->next;
     }
     return sum;
 }
 
-// Logic: Returns 1 if Term A > Term B, -1 if B > A, 0 if equal
-int compare(NODE a, NODE b) {
-    if (a->x > b->x) return 1;
-    if (a->x < b->x) return -1;
-    if (a->y > b->y) return 1;
-    if (a->y < b->y) return -1;
-    if (a->z > b->z) return 1;
-    if (a->z < b->z) return -1;
+int compare(struct node* a, struct node* b) {
+    if(a->x > b->x) return 1; if(a->x < b->x) return -1;
+    if(a->y > b->y) return 1; if(a->y < b->y) return -1;
+    if(a->z > b->z) return 1; if(a->z < b->z) return -1;
     return 0;
 }
 
-NODE poly_sum(NODE h1, NODE h2, NODE h3) {
-    NODE a = h1->link, b = h2->link;
-    while (a != h1 && b != h2) {
-        int rel = compare(a, b);
-        if (rel == 1) { // a > b
-            h3 = attach(a->c, a->x, a->y, a->z, h3); a = a->link;
-        } else if (rel == -1) { // b > a
-            h3 = attach(b->c, b->x, b->y, b->z, h3); b = b->link;
-        } else { // Equal exponents
-            if (a->c + b->c != 0) h3 = attach(a->c + b->c, a->x, a->y, a->z, h3);
-            a = a->link; b = b->link;
+struct node* poly_sum(struct node* h1, struct node* h2, struct node* h3) {
+    struct node *a = h1->next, *b = h2->next;
+    while(a != h1 && b != h2) {
+        switch(compare(a, b)) {
+            case 1: h3 = attach(a->c, a->x, a->y, a->z, h3); a = a->next; break;
+            case -1: h3 = attach(b->c, b->x, b->y, b->z, h3); b = b->next; break;
+            case 0:
+                if(a->c + b->c != 0) h3 = attach(a->c + b->c, a->x, a->y, a->z, h3);
+                a = a->next; b = b->next; break;
         }
     }
-    while (a != h1) { h3 = attach(a->c, a->x, a->y, a->z, h3); a = a->link; }
-    while (b != h2) { h3 = attach(b->c, b->x, b->y, b->z, h3); b = b->link; }
+    while(a != h1) { h3 = attach(a->c, a->x, a->y, a->z, h3); a = a->next; }
+    while(b != h2) { h3 = attach(b->c, b->x, b->y, b->z, h3); b = b->next; }
     return h3;
 }
 
 int main() {
-    NODE h, h1, h2, h3;
+    struct node *h, *h1, *h2, *h3;
     int ch;
-    while (1) {
+    while(1) {
         printf("\n1.Evaluate 2.Add 3.Exit\nChoice: ");
         scanf("%d", &ch);
-        switch (ch) {
-            case 1: h = create();
-                    h = read_poly(h);
+        switch(ch) {
+            case 1: h = create(); h = read_poly(h);
                     display(h);
-                    printf("Result: %d\n", evaluate(h));
-                    break;
+                    printf("Result: %d\n", evaluate(h)); break;
             case 2: h1 = create(); h2 = create(); h3 = create();
                     printf("Poly 1:\n"); h1 = read_poly(h1);
                     printf("Poly 2:\n"); h2 = read_poly(h2);
-                    printf("Sum: ");
                     h3 = poly_sum(h1, h2, h3);
-                    display(h3);
-                    break;
+                    printf("Sum: "); display(h3); break;
             case 3: exit(0);
         }
     }
