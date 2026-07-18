@@ -64,3 +64,18 @@ int place(int p)
     }
     return 1;
 }
+
+
+/*
+1-Queen: 1 solution
+
+2-Queens: 0 solutions
+
+3-Queens: 0 solutions
+
+4-Queens: 2 solutions
+
+5-Queens: 10 solutions
+
+6-Queens: 4 solutions
+*/
