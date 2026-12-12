@@ -3,6 +3,7 @@
 # Ignore compiled executables by default
 *.exe
 *.out
+*.class
 
 # --- EXCEPTION ---
 # Use the '!' prefix to un-ignore your final executable.
