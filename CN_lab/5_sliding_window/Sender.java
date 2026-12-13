@@ -12,8 +12,8 @@ public class Sender {
                 s.send(new DatagramPacket(d, i, 1, a, 9876));
                 System.out.println("Sent: " + (char) d[i]);
             }
-
-            DatagramPacket p = new DatagramPacket(new byte[1], 1);
+            byte[] b = new byte[1];
+            DatagramPacket p = new DatagramPacket(b, 1);
             s.receive(p);
 
             int ack = p.getData()[0] & 255;
